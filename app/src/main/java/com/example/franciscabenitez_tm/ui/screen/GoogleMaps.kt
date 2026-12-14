@@ -2,7 +2,6 @@ package com.example.franciscabenitez_tm.ui.screen
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.content.Context
 import android.location.Location
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,7 +35,7 @@ fun GoogleMaps() {
     val context = LocalContext.current
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
 
-    var miUbicacion by remember { mutableStateOf(LatLng(-33.5002005,-70.616614619)) }
+    var miUbicacion by remember { mutableStateOf(LatLng(-33.5002005, -70.616614619)) }
 
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(miUbicacion, 15f)
@@ -46,7 +45,7 @@ fun GoogleMaps() {
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         if (isGranted) {
-            getLastLocation(context, fusedLocationClient) { location ->
+            getLastLocation(fusedLocationClient) { location ->
                 location?.let {
                     val nuevaUbicacion = LatLng(it.latitude, it.longitude)
                     miUbicacion = nuevaUbicacion
@@ -61,13 +60,13 @@ fun GoogleMaps() {
     }
 
     val nombreLugar1 = "Lugar 1"
-    val lugar1 = LatLng(-33.3897787,-70.8526602)
+    val lugar1 = LatLng(-33.3897787, -70.8526602)
 
     val nombreLugar2 = "Lugar 2"
-    val lugar2 = LatLng(-33.5045719,-70.6884978)
+    val lugar2 = LatLng(-33.5045719, -70.6884978)
 
     val nombreLugar3 = "Lugar 3"
-    val lugar3 = LatLng(-33.5105835,-70.6757949)
+    val lugar3 = LatLng(-33.5105835, -70.6757949)
 
     Column(
         modifier = Modifier
@@ -105,7 +104,6 @@ fun GoogleMaps() {
 
 @SuppressLint("MissingPermission")
 private fun getLastLocation(
-    context: Context,
     fusedLocationClient: FusedLocationProviderClient,
     onLocationResult: (Location?) -> Unit
 ) {

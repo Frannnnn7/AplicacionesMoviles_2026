@@ -53,23 +53,9 @@ import coil.compose.AsyncImage
 import com.example.franciscabenitez_tm.R
 import com.example.franciscabenitez_tm.data.remote.SolicitudCliente
 import com.example.franciscabenitez_tm.model.UsuarioState
+import com.example.franciscabenitez_tm.model.ValidacionesFumigapp
 import com.example.franciscabenitez_tm.repository.XanoRepository
 import com.example.franciscabenitez_tm.ui.screen.GoogleMaps
-import java.text.NumberFormat
-import java.util.Locale
-
-private fun formatearPesos(valor: String, porHectarea: Boolean): String {
-    val limpio = valor.filter { it.isDigit() }
-    val numero = limpio.toLongOrNull()
-    val formateado = if (numero != null) {
-        val nf = NumberFormat.getNumberInstance(Locale("es", "CL"))
-        "$${nf.format(numero)}"
-    } else {
-        val texto = valor.trim()
-        if (texto.startsWith("$")) texto else "$$texto"
-    }
-    return if (porHectarea) "$formateado / ha" else formateado
-}
 
 @Composable
 fun PagPrincipal_Pres(
@@ -423,7 +409,10 @@ fun TarjetaSolicitud(
                         color = Color.Gray
                     )
                     Text(
-                        text = formatearPesos(solicitud.presupuestoTotal, porHectarea = false),
+                        text = ValidacionesFumigapp.formatearPesos(
+                            solicitud.presupuestoTotal,
+                            porHectarea = false
+                        ),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFF2E7D32)

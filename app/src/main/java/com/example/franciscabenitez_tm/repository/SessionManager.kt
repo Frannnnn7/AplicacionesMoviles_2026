@@ -1,12 +1,9 @@
 package com.example.franciscabenitez_tm.repository
 
-
 import android.content.Context
-import com.example.franciscabenitez_tm.model.*
-
+import com.example.franciscabenitez_tm.model.UsuarioState
 
 class SesionManager(context: Context) {
-
 
     private val preferencias = context.getSharedPreferences(
         "FumigAppSesion",

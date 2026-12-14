@@ -18,10 +18,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.franciscabenitez_tm.R
 import com.example.franciscabenitez_tm.model.UsuarioState
+import com.example.franciscabenitez_tm.model.ValidacionesFumigapp
 import com.example.franciscabenitez_tm.repository.AuthViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,32 +72,9 @@ fun SingUp(
     )
 
     val partesFecha = nacimiento.trim().split("/")
-
-
-    val fechaValida = if (
-        partesFecha.size == 3 &&
-        partesFecha[2].length == 4
-    ) {
-        val dia = partesFecha[0].toIntOrNull()
-        val mes = partesFecha[1].toIntOrNull()
-        val anio = partesFecha[2].toIntOrNull()
-
-        if (dia != null && mes != null && anio != null) {
-            try {
-                val calendario = java.util.GregorianCalendar()
-                calendario.isLenient = false
-                calendario.set(anio, mes - 1, dia)
-                calendario.time
-                true
-            } catch (e: IllegalArgumentException) {
-                false
-            }
-        } else {
-            false
-        }
-    } else {
-        false
-    }
+    val fechaValida = ValidacionesFumigapp.esFechaValida(nacimiento) &&
+            partesFecha.size == 3 &&
+            partesFecha[2].length == 4
 
     val esFormularioValido =
         nombre.isNotBlank() &&
@@ -104,9 +82,7 @@ fun SingUp(
                 fechaValida &&
                 direccion.isNotBlank() &&
                 telefono.isNotBlank() &&
-                contrasena.isNotBlank() &&
-                confirmarContrasena.isNotBlank() &&
-                contrasena == confirmarContrasena
+                ValidacionesFumigapp.contrasenasCoinciden(contrasena, confirmarContrasena)
 
     Box(
         modifier = modifier.fillMaxSize()
@@ -158,7 +134,7 @@ fun SingUp(
                     },
                     colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                     modifier = Modifier
-                        .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                         .fillMaxWidth()
                 )
 

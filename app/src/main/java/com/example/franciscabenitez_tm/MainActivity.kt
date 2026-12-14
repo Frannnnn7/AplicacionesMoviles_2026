@@ -15,10 +15,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.example.franciscabenitez_tm.data.remote.NuevaOfertaRequest
 import com.example.franciscabenitez_tm.data.remote.NuevaSolicitudRequest
-import com.example.franciscabenitez_tm.model.*
+import com.example.franciscabenitez_tm.model.UsuarioState
+import com.example.franciscabenitez_tm.model.ValidacionesFumigapp
 import com.example.franciscabenitez_tm.repository.SesionManager
 import com.example.franciscabenitez_tm.repository.XanoRepository
-import com.example.franciscabenitez_tm.viewmodel.*
+import com.example.franciscabenitez_tm.viewmodel.CrearSolicitud
+import com.example.franciscabenitez_tm.viewmodel.EditarPerfil
+import com.example.franciscabenitez_tm.viewmodel.Inicio
+import com.example.franciscabenitez_tm.viewmodel.LogIn
+import com.example.franciscabenitez_tm.viewmodel.PagPrincipal_Cli
+import com.example.franciscabenitez_tm.viewmodel.PagPrincipal_Pres
+import com.example.franciscabenitez_tm.viewmodel.Perfil
+import com.example.franciscabenitez_tm.viewmodel.SingUp
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -122,8 +130,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             onGuardarSolicitud = { tipoCuenta, nombre, ubicacion, hectareas, monto ->
-                                val esPrestador = tipoCuenta.equals("prestador", ignoreCase = true) ||
-                                        tipoCuenta.equals("Prestador de servicio", ignoreCase = true)
+                                val esPrestador = ValidacionesFumigapp.esPrestador(tipoCuenta)
 
                                 scope.launch {
                                     if (esPrestador) {

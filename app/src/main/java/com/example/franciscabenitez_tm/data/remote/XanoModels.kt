@@ -1,6 +1,5 @@
 package com.example.franciscabenitez_tm.data.remote
 
-import com.google.gson.JsonObject
 import com.google.gson.annotations.SerializedName
 
 data class LoginRequest(
