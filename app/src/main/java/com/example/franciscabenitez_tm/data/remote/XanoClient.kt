@@ -12,8 +12,4 @@ object XanoClient {
     val auth: AuthApi = retrofit(
         "https://x8ki-letl-twmt.n7.xano.io/api:_D8aanwl/"
     ).create(AuthApi::class.java)
-
-    val frases: FrasesApi = retrofit(
-        "https://x8ki-letl-twmt.n7.xano.io/api:NJT47sQr/"
-    ).create(FrasesApi::class.java)
 }

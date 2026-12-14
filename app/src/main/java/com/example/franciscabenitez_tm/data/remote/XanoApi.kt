@@ -1,4 +1,3 @@
-
 package com.example.franciscabenitez_tm.data.remote
 
 import retrofit2.Response
@@ -20,31 +19,16 @@ interface AuthApi {
     suspend fun signup(
         @Body request: SignupRequest
     ): Response<AuthResponse>
-}
 
-interface FrasesApi {
+    @GET("ofertas")
+    suspend fun obtenerOfertas(): List<ServicioFumigacion>
 
-    @GET("frase")
-    suspend fun listar(): Response<List<FraseResponse>>
+    @POST("ofertas")
+    suspend fun crearOferta(@Body body: NuevaOfertaRequest): ServicioFumigacion
 
-    @GET("frase/{frase_id}")
-    suspend fun obtener(
-        @Path("frase_id") id: Long
-    ): Response<FraseResponse>
+    @GET("solicitudes")
+    suspend fun obtenerSolicitudes(): List<SolicitudCliente>
 
-    @POST("frase")
-    suspend fun crear(
-        @Body request: FraseRequest
-    ): Response<FraseResponse>
-
-    @PATCH("frase/{frase_id}")
-    suspend fun editar(
-        @Path("frase_id") id: Long,
-        @Body request: FraseRequest
-    ): Response<FraseResponse>
-
-    @DELETE("frase/{frase_id}")
-    suspend fun eliminar(
-        @Path("frase_id") id: Long
-    ): Response<Unit>
+    @POST("solicitudes")
+    suspend fun crearSolicitud(@Body body: NuevaSolicitudRequest): SolicitudCliente
 }

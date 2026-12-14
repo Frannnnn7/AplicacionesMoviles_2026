@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,9 +20,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -32,6 +35,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,35 +50,47 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
-import com.example.franciscabenitez_tm.ui.screen.GoogleMaps
 import com.example.franciscabenitez_tm.R
+import com.example.franciscabenitez_tm.data.remote.ServicioFumigacion
 import com.example.franciscabenitez_tm.model.UsuarioState
+import com.example.franciscabenitez_tm.repository.XanoRepository
+import com.example.franciscabenitez_tm.ui.screen.GoogleMaps
+import java.text.NumberFormat
+import java.util.Locale
 
-
-data class ServicioFumigacion(
-    val id: Int,
-    val prestador: String,
-    val ubicacion: String,
-    val distanciaKm: Int,
-    val precioPorHectarea: String
-)
+private fun formatearPesos(valor: String, porHectarea: Boolean): String {
+    val limpio = valor.filter { it.isDigit() }
+    val numero = limpio.toLongOrNull()
+    val formateado = if (numero != null) {
+        val nf = NumberFormat.getNumberInstance(Locale("es", "CL"))
+        "$${nf.format(numero)}"
+    } else {
+        val texto = valor.trim()
+        if (texto.startsWith("$")) texto else "$$texto"
+    }
+    return if (porHectarea) "$formateado / ha" else formateado
+}
 
 @Composable
 fun PagPrincipal_Cli(
     modifier: Modifier = Modifier,
     usuarioData: UsuarioState,
-    onPerfilClick: () -> Unit
+    onPerfilClick: () -> Unit,
+    onAgregarSolicitudClick: () -> Unit = {}
 ) {
     val ubicacionCliente = usuarioData.direccion.ifBlank { "Rancagua, Región de O'Higgins" }
     var mostrarMapa by remember { mutableStateOf(false) }
+    var mostrarDialogoSolicitud by remember { mutableStateOf(false) }
+    var prestadorSeleccionado by remember { mutableStateOf("") }
 
-    val serviciosSimulados = listOf(
-        ServicioFumigacion(1, "Ayrton Senna", "Talca, Región del Maule", 160, "$45.000 / ha"),
-        ServicioFumigacion(2, "Lewis Hamilton", "Rancagua, Región de O'Higgins", 5, "$50.000 / ha"),
-        ServicioFumigacion(3, "Max Verstappen", "Curicó, Región del Maule", 110, "$48.000 / ha"),
-        ServicioFumigacion(4, "Fernando Alonso", "Chillán, Región del Ñuble", 310, "$42.000 / ha"),
-        ServicioFumigacion(5, "Charles Leclerc", "Melipilla, Región Metropolitana", 85, "$52.000 / ha")
-    ).sortedBy { it.distanciaKm }
+    val repositorio = remember { XanoRepository() }
+    var listaOfertas by remember { mutableStateOf<List<ServicioFumigacion>>(emptyList()) }
+
+    LaunchedEffect(Unit) {
+        repositorio.obtenerOfertas().onSuccess { desdeXano ->
+            listaOfertas = desdeXano
+        }
+    }
 
     Column(
         modifier = modifier
@@ -191,12 +207,38 @@ fun PagPrincipal_Cli(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = "Ofertas cerca de ti",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = Color.Black
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Ofertas cerca de ti",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black
+            )
+
+            Button(
+                onClick = onAgregarSolicitudClick,
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF2E7D32)
+                ),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Agregar solicitud",
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -204,11 +246,14 @@ fun PagPrincipal_Cli(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            items(serviciosSimulados) { servicio ->
+            items(listaOfertas) { servicio ->
                 TarjetaServicio(
                     servicio = servicio,
                     onVerMapaClick = { mostrarMapa = true },
-                    onSolicitarClick = {  }
+                    onSolicitarClick = {
+                        prestadorSeleccionado = servicio.prestador
+                        mostrarDialogoSolicitud = true
+                    }
                 )
             }
         }
@@ -255,6 +300,32 @@ fun PagPrincipal_Cli(
                 }
             }
         }
+    }
+
+    if (mostrarDialogoSolicitud) {
+        AlertDialog(
+            onDismissRequest = { mostrarDialogoSolicitud = false },
+            confirmButton = {
+                Button(
+                    onClick = { mostrarDialogoSolicitud = false },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
+                ) {
+                    Text("Aceptar")
+                }
+            },
+            title = {
+                Text(
+                    text = "Solicitud enviada",
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1B5E20)
+                )
+            },
+            text = {
+                Text(
+                    text = "Tu solicitud ha sido enviada al fumigador ($prestadorSeleccionado)."
+                )
+            }
+        )
     }
 }
 
@@ -352,7 +423,7 @@ fun TarjetaServicio(
                         color = Color.Gray
                     )
                     Text(
-                        text = servicio.precioPorHectarea,
+                        text = formatearPesos(servicio.precioPorHectarea, porHectarea = true),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFF2E7D32)

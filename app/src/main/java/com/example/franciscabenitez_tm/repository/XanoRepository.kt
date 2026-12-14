@@ -1,10 +1,12 @@
-
 package com.example.franciscabenitez_tm.repository
 
 import com.example.franciscabenitez_tm.data.remote.AuthResponse
-import com.example.franciscabenitez_tm.data.remote.FraseRequest
 import com.example.franciscabenitez_tm.data.remote.LoginRequest
+import com.example.franciscabenitez_tm.data.remote.NuevaOfertaRequest
+import com.example.franciscabenitez_tm.data.remote.NuevaSolicitudRequest
+import com.example.franciscabenitez_tm.data.remote.ServicioFumigacion
 import com.example.franciscabenitez_tm.data.remote.SignupRequest
+import com.example.franciscabenitez_tm.data.remote.SolicitudCliente
 import com.example.franciscabenitez_tm.data.remote.XanoClient
 
 class XanoRepository {
@@ -60,18 +62,19 @@ class XanoRepository {
             ?: error("Respuesta vacía de Xano")
     }
 
-    suspend fun listarFrases() =
-        XanoClient.frases.listar()
+    suspend fun obtenerOfertas(): Result<List<ServicioFumigacion>> = runCatching {
+        XanoClient.auth.obtenerOfertas()
+    }
 
-    suspend fun obtenerFrase(id: Long) =
-        XanoClient.frases.obtener(id)
+    suspend fun crearOferta(body: NuevaOfertaRequest): Result<ServicioFumigacion> = runCatching {
+        XanoClient.auth.crearOferta(body)
+    }
 
-    suspend fun crearFrase(request: FraseRequest) =
-        XanoClient.frases.crear(request)
+    suspend fun obtenerSolicitudes(): Result<List<SolicitudCliente>> = runCatching {
+        XanoClient.auth.obtenerSolicitudes()
+    }
 
-    suspend fun editarFrase(id: Long, request: FraseRequest) =
-        XanoClient.frases.editar(id, request)
-
-    suspend fun eliminarFrase(id: Long) =
-        XanoClient.frases.eliminar(id)
+    suspend fun crearSolicitud(body: NuevaSolicitudRequest): Result<SolicitudCliente> = runCatching {
+        XanoClient.auth.crearSolicitud(body)
+    }
 }

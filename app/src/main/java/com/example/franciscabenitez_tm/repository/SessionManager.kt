@@ -2,7 +2,7 @@ package com.example.franciscabenitez_tm.repository
 
 
 import android.content.Context
-import com.example.franciscabenitez_tm.model.UsuarioState
+import com.example.franciscabenitez_tm.model.*
 
 
 class SesionManager(context: Context) {

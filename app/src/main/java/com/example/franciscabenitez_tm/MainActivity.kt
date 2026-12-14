@@ -1,4 +1,3 @@
-
 package com.example.franciscabenitez_tm
 
 import android.os.Bundle
@@ -11,17 +10,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.example.franciscabenitez_tm.model.UsuarioState
+import com.example.franciscabenitez_tm.data.remote.NuevaOfertaRequest
+import com.example.franciscabenitez_tm.data.remote.NuevaSolicitudRequest
+import com.example.franciscabenitez_tm.model.*
 import com.example.franciscabenitez_tm.repository.SesionManager
-import com.example.franciscabenitez_tm.viewmodel.EditarPerfil
-import com.example.franciscabenitez_tm.viewmodel.Inicio
-import com.example.franciscabenitez_tm.viewmodel.LogIn
-import com.example.franciscabenitez_tm.viewmodel.PagPrincipal_Cli
-import com.example.franciscabenitez_tm.viewmodel.PagPrincipal_Pres
-import com.example.franciscabenitez_tm.viewmodel.Perfil
-import com.example.franciscabenitez_tm.viewmodel.SingUp
+import com.example.franciscabenitez_tm.repository.XanoRepository
+import com.example.franciscabenitez_tm.viewmodel.*
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -29,9 +27,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val sesionManager = SesionManager(this)
+        val xanoRepository = XanoRepository()
 
         setContent {
             MaterialTheme {
+                val scope = rememberCoroutineScope()
 
                 var usuarioLogueado by remember {
                     mutableStateOf(
@@ -100,13 +100,56 @@ class MainActivity : ComponentActivity() {
                         "pagprincipal_cli" -> PagPrincipal_Cli(
                             modifier = Modifier.padding(innerPadding),
                             usuarioData = usuarioLogueado,
-                            onPerfilClick = { pantalla = "perfil" }
+                            onPerfilClick = { pantalla = "perfil" },
+                            onAgregarSolicitudClick = { pantalla = "crear_solicitud" }
                         )
 
                         "pagprincipal_pres" -> PagPrincipal_Pres(
                             modifier = Modifier.padding(innerPadding),
                             usuarioData = usuarioLogueado,
-                            onPerfilClick = { pantalla = "perfil" }
+                            onPerfilClick = { pantalla = "perfil" },
+                            onAgregarSolicitudClick = { pantalla = "crear_solicitud" }
+                        )
+
+                        "crear_solicitud" -> CrearSolicitud(
+                            modifier = Modifier.padding(innerPadding),
+                            usuarioData = usuarioLogueado,
+                            onVolverClick = {
+                                pantalla = if (usuarioLogueado.tipoCuenta == "Cliente") {
+                                    "pagprincipal_cli"
+                                } else {
+                                    "pagprincipal_pres"
+                                }
+                            },
+                            onGuardarSolicitud = { tipoCuenta, nombre, ubicacion, hectareas, monto ->
+                                val esPrestador = tipoCuenta.equals("prestador", ignoreCase = true) ||
+                                        tipoCuenta.equals("Prestador de servicio", ignoreCase = true)
+
+                                scope.launch {
+                                    if (esPrestador) {
+                                        xanoRepository.crearOferta(
+                                            NuevaOfertaRequest(
+                                                prestador = nombre,
+                                                ubicacion = ubicacion,
+                                                distancia_km = 0,
+                                                precio_por_hectarea = monto
+                                            )
+                                        )
+                                        pantalla = "pagprincipal_pres"
+                                    } else {
+                                        xanoRepository.crearSolicitud(
+                                            NuevaSolicitudRequest(
+                                                cliente = nombre,
+                                                ubicacion = ubicacion,
+                                                distancia_km = 0,
+                                                hectareas = hectareas.toIntOrNull() ?: 0,
+                                                presupuesto_total = monto
+                                            )
+                                        )
+                                        pantalla = "pagprincipal_cli"
+                                    }
+                                }
+                            }
                         )
 
                         "perfil" -> Perfil(
