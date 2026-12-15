@@ -74,7 +74,7 @@ fun PagPrincipal_Pres(
 
     LaunchedEffect(Unit) {
         repositorio.obtenerSolicitudes().onSuccess { desdeXano ->
-            listaSolicitudes = desdeXano
+            listaSolicitudes = desdeXano.sortedBy { it.distanciaKm }
         }
     }
 

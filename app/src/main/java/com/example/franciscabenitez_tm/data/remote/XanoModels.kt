@@ -26,16 +26,18 @@ data class AuthResponse(
 
 data class ServicioFumigacion(
     val id: Int = 0,
+    @SerializedName("nombre")
     val prestador: String = "",
     val ubicacion: String = "",
-    @SerializedName("distancia_km")
+    @SerializedName("distanciaKm")
     val distanciaKm: Int = 0,
-    @SerializedName("precio_por_hectarea")
-    val precioPorHectarea: String = ""
+    @SerializedName("precioPorHectarea")
+    val precioPorHectarea: Int = 0
 )
 
 data class SolicitudCliente(
     val id: Int = 0,
+    @SerializedName("nombre")
     val cliente: String = "",
     val ubicacion: String = "",
     @SerializedName("distancia_km")
@@ -46,20 +48,22 @@ data class SolicitudCliente(
 )
 
 data class NuevaOfertaRequest(
+    @SerializedName("nombre")
     val prestador: String,
     val ubicacion: String,
-    @SerializedName("distancia_km")
-    val distancia_km: Int,
-    @SerializedName("precio_por_hectarea")
-    val precio_por_hectarea: String
+    @SerializedName("distanciaKm")
+    val distanciaKm: Int,
+    @SerializedName("precioPorHectarea")
+    val precioPorHectarea: Int
 )
 
 data class NuevaSolicitudRequest(
+    @SerializedName("nombre")
     val cliente: String,
     val ubicacion: String,
     @SerializedName("distancia_km")
-    val distancia_km: Int,
+    val distanciaKm: Int,
     val hectareas: Int,
     @SerializedName("presupuesto_total")
-    val presupuesto_total: String
+    val presupuestoTotal: String
 )

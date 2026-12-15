@@ -138,22 +138,28 @@ class MainActivity : ComponentActivity() {
                                             NuevaOfertaRequest(
                                                 prestador = nombre,
                                                 ubicacion = ubicacion,
-                                                distancia_km = 0,
-                                                precio_por_hectarea = monto
+                                                distanciaKm = 0,
+                                                precioPorHectarea = monto.toIntOrNull() ?: 0
                                             )
-                                        )
-                                        pantalla = "pagprincipal_pres"
+                                        ).onSuccess {
+                                            pantalla = "pagprincipal_pres"
+                                        }.onFailure { error ->
+                                            android.util.Log.e("XANO_POST", "Error al crear oferta: ${error.message}", error)
+                                        }
                                     } else {
                                         xanoRepository.crearSolicitud(
                                             NuevaSolicitudRequest(
                                                 cliente = nombre,
                                                 ubicacion = ubicacion,
-                                                distancia_km = 0,
+                                                distanciaKm = 0,
                                                 hectareas = hectareas.toIntOrNull() ?: 0,
-                                                presupuesto_total = monto
+                                                presupuestoTotal = monto
                                             )
-                                        )
-                                        pantalla = "pagprincipal_cli"
+                                        ).onSuccess {
+                                            pantalla = "pagprincipal_cli"
+                                        }.onFailure { error ->
+                                            android.util.Log.e("XANO_POST", "Error al crear solicitud: ${error.message}", error)
+                                        }
                                     }
                                 }
                             }

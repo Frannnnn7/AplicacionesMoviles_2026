@@ -19,12 +19,10 @@ class XanoRepository {
             LoginRequest(usuario, password)
         )
 
-
         if (!response.isSuccessful) {
             val detalle = response.errorBody()?.string()
             error("Error de inicio de sesión (${response.code()}): $detalle")
         }
-
 
         return response.body()
             ?: error("Respuesta vacía de Xano")
@@ -51,30 +49,28 @@ class XanoRepository {
             )
         )
 
-
         if (!response.isSuccessful) {
             val detalle = response.errorBody()?.string()
             error("Error de registro (${response.code()}): $detalle")
         }
-
 
         return response.body()
             ?: error("Respuesta vacía de Xano")
     }
 
     suspend fun obtenerOfertas(): Result<List<ServicioFumigacion>> = runCatching {
-        XanoClient.auth.obtenerOfertas()
+        XanoClient.ofertas.obtenerOfertas()
     }
 
     suspend fun crearOferta(body: NuevaOfertaRequest): Result<ServicioFumigacion> = runCatching {
-        XanoClient.auth.crearOferta(body)
+        XanoClient.ofertas.crearOferta(body)
     }
 
     suspend fun obtenerSolicitudes(): Result<List<SolicitudCliente>> = runCatching {
-        XanoClient.auth.obtenerSolicitudes()
+        XanoClient.solicitudes.obtenerSolicitudes()
     }
 
     suspend fun crearSolicitud(body: NuevaSolicitudRequest): Result<SolicitudCliente> = runCatching {
-        XanoClient.auth.crearSolicitud(body)
+        XanoClient.solicitudes.crearSolicitud(body)
     }
 }

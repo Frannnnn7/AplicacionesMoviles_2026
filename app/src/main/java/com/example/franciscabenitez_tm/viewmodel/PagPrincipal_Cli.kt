@@ -74,7 +74,7 @@ fun PagPrincipal_Cli(
 
     LaunchedEffect(Unit) {
         repositorio.obtenerOfertas().onSuccess { desdeXano ->
-            listaOfertas = desdeXano
+            listaOfertas = desdeXano.sortedBy { it.distanciaKm }
         }
     }
 
@@ -410,7 +410,7 @@ fun TarjetaServicio(
                     )
                     Text(
                         text = ValidacionesFumigapp.formatearPesos(
-                            servicio.precioPorHectarea,
+                            servicio.precioPorHectarea.toString(),
                             porHectarea = true
                         ),
                         style = MaterialTheme.typography.titleLarge,

@@ -16,16 +16,26 @@ interface AuthApi {
     suspend fun signup(
         @Body request: SignupRequest
     ): Response<AuthResponse>
+}
+
+interface OfertasApi {
 
     @GET("ofertas")
     suspend fun obtenerOfertas(): List<ServicioFumigacion>
 
     @POST("ofertas")
-    suspend fun crearOferta(@Body body: NuevaOfertaRequest): ServicioFumigacion
+    suspend fun crearOferta(
+        @Body body: NuevaOfertaRequest
+    ): ServicioFumigacion
+}
+
+interface SolicitudesApi {
 
     @GET("solicitudes")
     suspend fun obtenerSolicitudes(): List<SolicitudCliente>
 
     @POST("solicitudes")
-    suspend fun crearSolicitud(@Body body: NuevaSolicitudRequest): SolicitudCliente
+    suspend fun crearSolicitud(
+        @Body body: NuevaSolicitudRequest
+    ): SolicitudCliente
 }
